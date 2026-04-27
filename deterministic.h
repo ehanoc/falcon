@@ -25,6 +25,7 @@ extern "C" {
 
 // This version should be incremented upon any functional
 // (input-output) changes to the signing algorithm.
+// It is shared between det512 and det1024.
 #define FALCON_DET1024_CURRENT_SALT_VERSION 0
 
 /*
@@ -162,6 +163,45 @@ int falcon_det1024_s2_coeffs(int16_t *s2, const void* sig);
  * signature corresponding to s_2).
  */
 int falcon_det1024_s1_coeffs(int16_t *s1, const uint16_t *h, const uint16_t *c, const int16_t *s2);
+
+/* ==================================================================== */
+/*
+ * det512: same API, but with n=512 (logn=9).
+ */
+
+#define FALCON_DET512_LOGN 9
+#define FALCON_DET512_PUBKEY_SIZE FALCON_PUBKEY_SIZE(FALCON_DET512_LOGN)
+#define FALCON_DET512_PRIVKEY_SIZE FALCON_PRIVKEY_SIZE(FALCON_DET512_LOGN)
+
+#define FALCON_DET512_SIG_COMPRESSED_MAXSIZE FALCON_SIG_COMPRESSED_MAXSIZE(FALCON_DET512_LOGN)-40+1
+#define FALCON_DET512_SIG_CT_SIZE FALCON_SIG_CT_SIZE(FALCON_DET512_LOGN)-40+1
+
+#define FALCON_DET512_SIG_COMPRESSED_HEADER (0x39 | 0x80)
+#define FALCON_DET512_SIG_CT_HEADER (0x59 | 0x80)
+
+int falcon_det512_keygen(shake256_context *rng, void *privkey, void *pubkey);
+
+int falcon_det512_sign_compressed(void *sig, size_t *sig_len,
+	const void *privkey, const void *data, size_t data_len);
+
+int falcon_det512_verify_compressed(const void *sig, size_t sig_len,
+	const void *pubkey, const void *data, size_t data_len);
+
+int falcon_det512_verify_ct(const void *sig,
+	const void *pubkey, const void *data, size_t data_len);
+
+int falcon_det512_convert_compressed_to_ct(void *sig_ct,
+	const void *sig_compressed, size_t sig_compressed_len);
+
+int falcon_det512_get_salt_version(const void* sig);
+
+int falcon_det512_pubkey_coeffs(uint16_t *h, const void *pubkey);
+
+void falcon_det512_hash_to_point_coeffs(uint16_t *c, const void *data, size_t data_len, uint8_t salt_version);
+
+int falcon_det512_s2_coeffs(int16_t *s2, const void* sig);
+
+int falcon_det512_s1_coeffs(int16_t *s1, const uint16_t *h, const uint16_t *c, const int16_t *s2);
 
 #ifdef __cplusplus
 }
