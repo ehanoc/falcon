@@ -43,9 +43,9 @@
 #               code that calls this library may need: -lm
 #               (normally not needed on x86, both 32-bit and 64-bit)
 
-CC = clang
+CC = gcc
 CFLAGS = -Wall -Wextra -Wshadow -Wundef -O3 #-pg -fno-pie
-LD = clang
+LD = gcc
 LDFLAGS = #-pg -no-pie
 LIBS = #-lm
 
@@ -53,13 +53,16 @@ LIBS = #-lm
 
 OBJ = codec.o common.o deterministic.o falcon.o fft.o fpr.o keygen.o rng.o shake.o sign.o vrfy.o
 
-all: tests/test_deterministic tests/test_falcon tests/speed
+all: tests/test_deterministic tests/test_deterministic512 tests/test_falcon tests/speed
 
 clean:
-	-rm -f $(OBJ) tests/test_deterministic tests/test_deterministic.o tests/test_falcon tests/test_falcon.o tests/speed tests/speed.o
+	-rm -f $(OBJ) tests/test_deterministic tests/test_deterministic.o tests/test_falcon tests/test_falcon.o tests/speed tests/speed.o tests/test_deterministic512 tests/test_deterministic512.o
 
 tests/test_deterministic: tests/test_deterministic.o $(OBJ)
 	$(LD) $(LDFLAGS) -o tests/test_deterministic tests/test_deterministic.o $(OBJ) $(LIBS)
+
+tests/test_deterministic512: tests/test_deterministic512.o $(OBJ)
+	$(LD) $(LDFLAGS) -o tests/test_deterministic512 tests/test_deterministic512.o $(OBJ) $(LIBS)
 
 tests/test_falcon: tests/test_falcon.o $(OBJ)
 	$(LD) $(LDFLAGS) -o tests/test_falcon tests/test_falcon.o $(OBJ) $(LIBS)
